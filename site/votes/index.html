@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#032673">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alderwoman Daniela Velazquez: voting record</title>
+<meta name="description" content="How 6th Ward Alderwoman Daniela Velazquez voted on every Board of Aldermen bill that reached a final passage vote, with each bill's full roll call. Updated automatically from the City of St. Louis.">
+<link rel="stylesheet" href="../bills/bills.css?v=4">
+<link rel="stylesheet" href="votes.css?v=1">
+</head>
+<!-- Voting record for the 6th Ward site. votes.json is rebuilt by votes.py in
+     the repo's GitHub Actions workflow from the Board of Aldermen's vote pages.
+     URL options: ?vote=aye|no|missed|other  ?kind=split|against|hers
+     ?session=2026-2027  ?q=search  ?embed=1 (drops the header bar) -->
+<body>
+
+<header class="bar" id="bar">
+  <div class="bar-title">
+    <h1>Daniela Velazquez's Votes</h1>
+    <p class="sub" id="sub">Loading…</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="stats" id="stats" aria-label="Totals"></section>
+
+  <section class="filters" aria-label="Filter votes">
+    <div class="seg" role="radiogroup" aria-label="Her vote" id="voteSeg">
+      <button type="button" role="radio" data-vote="all" aria-checked="true">Any vote</button>
+      <button type="button" role="radio" data-vote="aye" aria-checked="false">Aye</button>
+      <button type="button" role="radio" data-vote="no" aria-checked="false">No</button>
+      <button type="button" role="radio" data-vote="missed" aria-checked="false">Missed</button>
+      <button type="button" role="radio" data-vote="other" aria-checked="false">Present</button>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="Which bills" id="kindSeg">
+      <button type="button" role="radio" data-kind="all" aria-checked="true">All bills</button>
+      <button type="button" role="radio" data-kind="split" aria-checked="false">Split votes</button>
+      <button type="button" role="radio" data-kind="against" aria-checked="false">Against majority</button>
+      <button type="button" role="radio" data-kind="hers" aria-checked="false">Her bills</button>
+    </div>
+    <label class="sel">Session
+      <select id="session"><option value="all">All sessions</option></select>
+    </label>
+    <label class="search">
+      <span class="vh">Search bills</span>
+      <input type="search" id="q" placeholder="Search bill titles or numbers" autocomplete="off">
+    </label>
+  </section>
+
+  <p class="count" id="count" aria-live="polite"></p>
+  <ol class="list" id="list"></ol>
+  <p class="morewrap" id="morewrap" hidden><button type="button" class="btn-more" id="showMore">Show more</button></p>
+
+  <footer class="foot">
+    <p id="updated"></p>
+    <p><strong>What's counted.</strong> The city publishes <em>final passage</em> votes only, the Board's last vote before a bill goes to the Mayor. Committee votes and earlier floor votes aren't published, so they aren't here. Many uncontroversial bills pass in one <a href="https://www.stlouis-mo.gov/government/city-laws/board-bills/votes/consent-vote.cfm" target="_blank" rel="noopener">consent vote</a>: a single roll call for several bills. Each bill still shows on its own line here.</p>
+    <p><strong>Missed</strong> means the city recorded her as Absent or Did Not Vote. <strong>Split votes</strong> are bills where at least one member voted No. “Against the majority” marks an Aye or No on the losing side of that roll call.</p>
+    <p>Source: <a id="source" href="https://www.stlouis-mo.gov/government/city-laws/board-bills/votes/by-sponsor.cfm" target="_blank" rel="noopener">St. Louis Board of Aldermen, board bill votes</a>. Checked for new votes several times a day. Also see <a href="../bills/">the bills she sponsored or co-sponsored</a>.</p>
+  </footer>
+</main>
+
+<script src="votes.js?v=1"></script>
+</body>
+</html>
