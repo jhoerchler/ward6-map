@@ -69,6 +69,21 @@ URL options: `?ward=7` (if built), `?accent=032673` (outline/selected colour; de
 - `site/embed.js` and `site/embed.css` are the same files as QuickCSB's
   `static/embed.*`. Change one, copy it to the other.
 
+## Bill tracker and voting record
+
+Two more pages for Alderwoman Daniela Velazquez, rebuilt by the same workflow
+from the Board of Aldermen's pages on stlouis-mo.gov (stdlib only; if the city
+site is down, the last copy stays up):
+
+- `/bills/` (`bills.py` -> `site/bills/bills.json`): every bill she sponsored
+  or co-sponsored, with its status and stage.
+- `/votes/` (`votes.py` -> `site/votes/votes.json`): how she voted on every
+  bill that reached a **final passage** vote (the only votes the city
+  publishes), with each bill's tally, consent-vote group and full roll call.
+  Recorded votes never change, so they're reused from the live copy and only
+  new ones are fetched. URL options: `?vote=aye|no|missed|other`,
+  `?kind=split|against|hers`, `?session=2026-2027`, `?q=`, `?embed=1`.
+
 ## Running it locally
 
 ```
