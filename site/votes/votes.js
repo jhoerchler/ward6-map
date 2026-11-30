@@ -75,7 +75,10 @@
 
   function rollHtml(v) {
     var me = D.member.ward;
-    return '<ul class="rollgrid">' + v.roll.map(function (r) {
+    // The city lists the roll by position; show it in ward order, President last.
+    var order = function (r) { return r[0] === "P" ? 99 : +r[0] || 98; };
+    var roll = v.roll.slice().sort(function (a, b) { return order(a) - order(b); });
+    return '<ul class="rollgrid">' + roll.map(function (r) {
       var mine = r[0] === me;
       return '<li class="' + (mine ? "me" : "") + '"><span><span class="w">' + (r[0] === "P" ? "Pres." : "W" + esc(r[0])) + "</span> " + esc(r[1]) + '</span><span class="p-' + group(r[2]) + '">' + esc(r[2]) + "</span></li>";
     }).join("") + "</ul>";
