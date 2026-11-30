@@ -103,6 +103,18 @@ details.hist .d { color: var(--muted); font-variant-numeric: tabular-nums; }
    the six labels, which don't fit. */
 .prog-now { display: none; font-size: 12px; font-weight: 700; color: var(--navy); margin-top: 2px; }
 
+/* "Show more" under the list (?limit=N), shared with the voting record. */
+.morewrap { text-align: center; margin: 14px 0 0; }
+.btn-more { border: 2px solid var(--navy); background: #fff; color: var(--navy); font-weight: 800; padding: 9px 20px; border-radius: 4px; cursor: pointer; font-size: 14px; }
+.btn-more:hover, .btn-more:focus-visible { background: var(--navy); color: #fff; }
+.btn-more .left { font-weight: 600; opacity: .8; }
+
+/* Embedded in the 6th Ward site (?embed=1): no header, no page background,
+   tighter edges. The host page sizes the iframe from postMessage. */
+body.embed { background: transparent; }
+body.embed .wrap { padding: 4px 4px 8px; max-width: none; }
+body.embed .xlink { display: none; }   /* both pages sit on the same site page */
+
 /* ------------------------------------------------------------- phone */
 @media (max-width: 640px) {
   .bar { padding: 10px 12px; }

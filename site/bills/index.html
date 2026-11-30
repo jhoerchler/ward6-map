@@ -6,12 +6,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alderwoman Daniela Velazquez: bill tracker</title>
 <meta name="description" content="Every Board of Aldermen bill sponsored or co-sponsored by 6th Ward Alderwoman Daniela Velazquez, and where each one stands. Updated automatically from the City of St. Louis.">
-<link rel="stylesheet" href="bills.css?v=4">
+<link rel="stylesheet" href="bills.css?v=5">
 </head>
 <!-- Bill tracker for the 6th Ward site. bills.json is rebuilt by bills.py in
      the repo's GitHub Actions workflow from the Board of Aldermen's pages.
      URL options: ?role=sponsor|cosponsor  ?status=pending|law|ended
-     ?session=2026-2027|all (default: the current session)  ?q=search  ?embed=1 (drops the header bar) -->
+     ?session=2026-2027|all (default: the current session)  ?q=search  ?embed=1 (drops the header bar; for the RUN! site)  ?limit=5 (show 5, then 5 more per click) -->
 <body>
 
 <header class="bar" id="bar">
@@ -47,14 +47,15 @@
 
   <p class="count" id="count" aria-live="polite"></p>
   <ol class="list" id="list"></ol>
+  <p class="morewrap" id="morewrap" hidden><button type="button" class="btn-more" id="showMore">Show more</button></p>
 
   <footer class="foot">
     <p id="updated"></p>
     <p>Source: <a id="source" href="https://www.stlouis-mo.gov/government/city-laws/board-bills/by-sponsor.cfm" target="_blank" rel="noopener">St. Louis Board of Aldermen, board bills by sponsor</a>. Checked for changes several times a day. A bill that wasn't passed by the end of its session has to be reintroduced as a new bill.</p>
-    <p>Also see <a href="../votes/">how she voted on every bill</a>.</p>
+    <p class="xlink">Also see <a href="../votes/">how she voted on every bill</a>.</p>
   </footer>
 </main>
 
-<script src="bills.js?v=5"></script>
+<script src="bills.js?v=6"></script>
 </body>
 </html>

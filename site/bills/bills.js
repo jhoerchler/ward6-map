@@ -20,6 +20,8 @@
     q: params.get("q") || ""
   };
   if (params.get("embed")) document.body.classList.add("embed");
+  // ?limit=N: show N bills, then N more for each "Show more" (the site embed uses 5).
+  var PAGE = Math.max(1, parseInt(params.get("limit"), 10) || 1000), shown = PAGE;
   var D = null;
 
   function $(id) { return document.getElementById(id); }
@@ -124,14 +126,31 @@
       prog + last + people + '<p class="links">' + links.join("") + "</p>" + hist + "</li>";
   }
 
-  function render() {
+  // In an iframe (?embed=1), tell the host page how tall the content is so it
+  // can size the frame to fit: no inner scrollbar, and "Show more" grows it.
+  function reportHeight() {
+    if (!document.body.classList.contains("embed") || window.parent === window) return;
+    var last = 0;
+    var post = function () {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      if (h !== last) { last = h; window.parent.postMessage({ ward6Embed: true, height: h }, "*"); }
+    };
+    if (window.ResizeObserver) new ResizeObserver(post).observe(document.body); else setInterval(post, 1000);
+    post();
+  }
+
+  function render(keepPage) {
     // The controls are the source of truth: browsers (Firefox especially)
     // restore form values on reload/back without firing change events.
     var sel = $("session");
     F.session = D.sessions.indexOf(sel.value) >= 0 ? sel.value : "all";
     F.q = $("q").value.trim();
+    if (keepPage !== true) shown = PAGE;
     var bills = D.bills.filter(matches);
-    $("list").innerHTML = bills.length ? bills.map(card).join("") : '<li class="empty">No bills match these filters.</li>';
+    var vis = bills.slice(0, shown);
+    $("list").innerHTML = vis.length ? vis.map(card).join("") : '<li class="empty">No bills match these filters.</li>';
+    $("morewrap").hidden = bills.length <= shown;
+    $("showMore").innerHTML = "Show more <span aria-hidden=\"true\">&#9662;</span> <span class=\"left\">(" + (bills.length - shown) + " more)</span>";
     var scope = D.bills.filter(function (b) { return F.session === "all" || b.session === F.session; });
     var when = F.session === "all" ? "all time"
       : F.session === D.current_session ? "this session (" + F.session + ")"
@@ -176,7 +195,8 @@
       sel.value = F.session;
       sel.addEventListener("change", render);
       sel.addEventListener("input", render);
-      window.addEventListener("pageshow", function () { if (D) render(); });
+      window.addEventListener("pageshow", function () { if (D) render(true); });
+      $("showMore").addEventListener("click", function () { shown += PAGE; render(true); });
       var q = $("q"); q.value = F.q;
       var t; q.addEventListener("input", function () { clearTimeout(t); t = setTimeout(render, 150); });
       bindSeg("roleSeg", "role", "data-role");
@@ -189,6 +209,7 @@
       var built = new Date(d.built);
       $("updated").textContent = "Last checked " + built.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + ".";
       render();
+      reportHeight();
     })
     .catch(function () {
       $("sub").textContent = "Could not load the bill list. Try again in a minute.";
