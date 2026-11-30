@@ -16,7 +16,7 @@
   var F = {
     role: params.get("role") || "all",
     status: params.get("status") || "all",
-    session: params.get("session") || "all",
+    session: params.get("session") || "",   // none given: the current session (set once the data loads)
     q: params.get("q") || ""
   };
   if (params.get("embed")) document.body.classList.add("embed");
@@ -39,6 +39,9 @@
   function note(s) {
     return String(s || "").replace(/\s*The bill text was changed:\s*/g, " ").replace(/\s+([.,;:])/g, "$1").trim();
   }
+  function defaultSession() {
+    return D.sessions.indexOf(D.current_session) >= 0 ? D.current_session : (D.sessions[0] || "all");
+  }
   function group(b) { return (STATUS[b.status] || STATUS.pending).group; }
 
   // ------------------------------------------------------------- filters
@@ -58,7 +61,9 @@
 
   function syncUrl() {
     var p = new URLSearchParams(location.search);
-    ["role", "status", "session"].forEach(function (k) { if (F[k] === "all") p.delete(k); else p.set(k, F[k]); });
+    ["role", "status"].forEach(function (k) { if (F[k] === "all") p.delete(k); else p.set(k, F[k]); });
+    // The current session is the default, so it stays out of the URL; "all" doesn't.
+    if (F.session === defaultSession()) p.delete("session"); else p.set("session", F.session);
     if (F.q) p.set("q", F.q); else p.delete("q");
     var qs = p.toString();
     history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
@@ -167,7 +172,7 @@
       sel.innerHTML += d.sessions.map(function (s) {
         return '<option value="' + s + '">' + s + (s === d.current_session ? " (current)" : "") + "</option>";
       }).join("");
-      if (d.sessions.indexOf(F.session) < 0) F.session = "all";
+      if (F.session !== "all" && d.sessions.indexOf(F.session) < 0) F.session = defaultSession();
       sel.value = F.session;
       sel.addEventListener("change", render);
       sel.addEventListener("input", render);

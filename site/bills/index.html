@@ -11,7 +11,7 @@
 <!-- Bill tracker for the 6th Ward site. bills.json is rebuilt by bills.py in
      the repo's GitHub Actions workflow from the Board of Aldermen's pages.
      URL options: ?role=sponsor|cosponsor  ?status=pending|law|ended
-     ?session=2026-2027  ?q=search  ?embed=1 (drops the header bar) -->
+     ?session=2026-2027|all (default: the current session)  ?q=search  ?embed=1 (drops the header bar) -->
 <body>
 
 <header class="bar" id="bar">
@@ -55,6 +55,6 @@
   </footer>
 </main>
 
-<script src="bills.js?v=4"></script>
+<script src="bills.js?v=5"></script>
 </body>
 </html>
