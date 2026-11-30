@@ -10,7 +10,7 @@
   var F = {
     vote: params.get("vote") || "all",
     kind: params.get("kind") || "all",
-    session: params.get("session") || "all",
+    session: params.get("session") || "",   // none given: the current session (set once the data loads)
     q: params.get("q") || ""
   };
   if (params.get("embed")) document.body.classList.add("embed");
@@ -33,6 +33,9 @@
   var BASE = "https://www.stlouis-mo.gov/government/city-laws/board-bills/";
   function billUrl(id) { return BASE + "boardbill.cfm?bbDetail=true&BBId=" + id; }
   function voteUrl(id) { return BASE + "votes/board-bill.cfm?bbid=" + id; }
+  function defaultSession() {
+    return D.sessions.indexOf(D.current_session) >= 0 ? D.current_session : (D.sessions[0] || "all");
+  }
   function group(v) { return GROUP[v] || "other"; }
   function majority(v) { return v.aye >= v.no ? "Aye" : "No"; }
   function against(v) { return (v.vote === "Aye" || v.vote === "No") && v.aye !== v.no && v.vote !== majority(v); }
@@ -56,7 +59,9 @@
 
   function syncUrl() {
     var p = new URLSearchParams(location.search);
-    ["vote", "kind", "session"].forEach(function (k) { if (F[k] === "all") p.delete(k); else p.set(k, F[k]); });
+    ["vote", "kind"].forEach(function (k) { if (F[k] === "all") p.delete(k); else p.set(k, F[k]); });
+    // The current session is the default, so it stays out of the URL; "all" doesn't.
+    if (F.session === defaultSession()) p.delete("session"); else p.set("session", F.session);
     if (F.q) p.set("q", F.q); else p.delete("q");
     var qs = p.toString();
     history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
@@ -171,7 +176,7 @@
     sel.innerHTML += d.sessions.map(function (s) {
       return '<option value="' + s + '">' + s + (s === d.current_session ? " (current)" : "") + "</option>";
     }).join("");
-    if (d.sessions.indexOf(F.session) < 0) F.session = "all";
+    if (F.session !== "all" && d.sessions.indexOf(F.session) < 0) F.session = defaultSession();
     sel.value = F.session;
     sel.addEventListener("change", function () { render(); });
     sel.addEventListener("input", function () { render(); });

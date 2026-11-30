@@ -12,7 +12,7 @@
 <!-- Voting record for the 6th Ward site. votes.json is rebuilt by votes.py in
      the repo's GitHub Actions workflow from the Board of Aldermen's vote pages.
      URL options: ?vote=aye|no|missed|other  ?kind=split|against|hers
-     ?session=2026-2027  ?q=search  ?embed=1 (drops the header bar) -->
+     ?session=2026-2027|all (default: the current session)  ?q=search  ?embed=1 (drops the header bar) -->
 <body>
 
 <header class="bar" id="bar">
@@ -60,6 +60,6 @@
   </footer>
 </main>
 
-<script src="votes.js?v=3"></script>
+<script src="votes.js?v=4"></script>
 </body>
 </html>
