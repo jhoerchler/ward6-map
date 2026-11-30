@@ -6,13 +6,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alderwoman Daniela Velazquez: voting record</title>
 <meta name="description" content="How 6th Ward Alderwoman Daniela Velazquez voted on every Board of Aldermen bill that reached a final passage vote, with each bill's full roll call. Updated automatically from the City of St. Louis.">
-<link rel="stylesheet" href="../bills/bills.css?v=4">
+<link rel="stylesheet" href="../bills/bills.css?v=5">
 <link rel="stylesheet" href="votes.css?v=2">
 </head>
 <!-- Voting record for the 6th Ward site. votes.json is rebuilt by votes.py in
      the repo's GitHub Actions workflow from the Board of Aldermen's vote pages.
      URL options: ?vote=aye|no|missed|other  ?kind=split|against|hers
-     ?session=2026-2027|all (default: the current session)  ?q=search  ?embed=1 (drops the header bar) -->
+     ?session=2026-2027|all (default: the current session)  ?q=search  ?embed=1 (drops the header bar; for the RUN! site)  ?limit=6 (show 6, then 6 more per click) -->
 <body>
 
 <header class="bar" id="bar">
@@ -56,10 +56,10 @@
     <p id="updated"></p>
     <p><strong>What's counted.</strong> The city publishes <em>final passage</em> votes only, the Board's last vote before a bill goes to the Mayor. Committee votes and earlier floor votes aren't published, so they aren't here. Many uncontroversial bills pass in one <a href="https://www.stlouis-mo.gov/government/city-laws/board-bills/votes/consent-vote.cfm" target="_blank" rel="noopener">consent vote</a>: a single roll call for several bills. Each bill still shows on its own line here.</p>
     <p><strong>Missed</strong> means the city recorded her as Absent or Did Not Vote. <strong>Split votes</strong> are bills where at least one member voted No. “Against the majority” marks an Aye or No on the losing side of that roll call.</p>
-    <p>Source: <a id="source" href="https://www.stlouis-mo.gov/government/city-laws/board-bills/votes/by-sponsor.cfm" target="_blank" rel="noopener">St. Louis Board of Aldermen, board bill votes</a>. Checked for new votes several times a day. Also see <a href="../bills/">the bills she sponsored or co-sponsored</a>.</p>
+    <p>Source: <a id="source" href="https://www.stlouis-mo.gov/government/city-laws/board-bills/votes/by-sponsor.cfm" target="_blank" rel="noopener">St. Louis Board of Aldermen, board bill votes</a>. Checked for new votes several times a day. <span class="xlink">Also see <a href="../bills/">the bills she sponsored or co-sponsored</a>.</span></p>
   </footer>
 </main>
 
-<script src="votes.js?v=4"></script>
+<script src="votes.js?v=5"></script>
 </body>
 </html>

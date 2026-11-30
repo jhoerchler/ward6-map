@@ -14,6 +14,8 @@
     q: params.get("q") || ""
   };
   if (params.get("embed")) document.body.classList.add("embed");
+  // ?limit=N: show N votes, then N more for each "Show more" (the site embed uses 6).
+  PAGE = Math.max(1, parseInt(params.get("limit"), 10) || PAGE);
   var D = null, ROLE = {}, BY_ID = {}, shown = PAGE, current = [];
 
   function $(id) { return document.getElementById(id); }
@@ -111,6 +113,19 @@
       '<p class="links">' + link(billUrl(v.id), "Bill page") + link(voteUrl(v.id), "Official vote record") + "</p>" + roll + "</li>";
   }
 
+  // In an iframe (?embed=1), tell the host page how tall the content is so it
+  // can size the frame to fit: no inner scrollbar, and "Show more" grows it.
+  function reportHeight() {
+    if (!document.body.classList.contains("embed") || window.parent === window) return;
+    var last = 0;
+    var post = function () {
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      if (h !== last) { last = h; window.parent.postMessage({ ward6Embed: true, height: h }, "*"); }
+    };
+    if (window.ResizeObserver) new ResizeObserver(post).observe(document.body); else setInterval(post, 1000);
+    post();
+  }
+
   function render(keepPage) {
     var sel = $("session");
     F.session = D.sessions.indexOf(sel.value) >= 0 ? sel.value : "all";
@@ -120,7 +135,7 @@
     var vis = current.slice(0, shown);
     $("list").innerHTML = vis.length ? vis.map(card).join("") : '<li class="empty">No votes match these filters.</li>';
     $("morewrap").hidden = current.length <= shown;
-    $("showMore").textContent = "Show more (" + (current.length - shown) + " left)";
+    $("showMore").innerHTML = "Show more <span aria-hidden=\"true\">&#9662;</span> <span class=\"left\">(" + (current.length - shown) + " more)</span>";
 
     var scope = D.votes.filter(function (v) { return F.session === "all" || v.session === F.session; });
     var when = F.session === "all" ? "all time"
@@ -199,6 +214,7 @@
     var built = new Date(d.built);
     $("updated").textContent = "Last checked " + built.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + ".";
     render();
+    reportHeight();
   }).catch(function () {
     $("sub").textContent = "Could not load the voting record. Try again in a minute.";
   });
