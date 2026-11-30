@@ -48,3 +48,32 @@ details.roll summary { cursor: pointer; font-weight: 700; color: var(--navy); }
   .stat .pct { display: block; margin: 0; font-size: 10px; }
   #voteSeg button { font-size: 11.5px; padding: 8px 2px; }
 }
+
+/* ---------------------------------------------------------------- grid
+   Square cards, three to a row on desktop (two on tablets). A card that
+   holds more than fits grows taller rather than hiding anything, and
+   opening its roll call widens it to the full row. Phones keep the
+   one-column rectangles from bills.css. */
+@media (min-width: 641px) {
+  /* A card is at least as tall as it is wide (a square). Done with a
+     min-height in container units rather than aspect-ratio, so that when one
+     card in a row needs more room, its row-mates stretch to match. */
+  #list.list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; container-type: inline-size; }
+  #list .vote { min-height: calc((100cqw - 12px) / 2); display: flex; flex-direction: column; min-width: 0; border-left-width: 0; border-top: 5px solid var(--line); }
+  #list .vote.v-aye { border-top-color: var(--green); }
+  #list .vote.v-no { border-top-color: var(--red); }
+  #list .vote.v-missed { border-top-color: #a3a9b8; }
+  #list .vote.v-other { border-top-color: var(--yellow); }
+  #list .vote h2 { font-size: 16px; overflow-wrap: anywhere; }
+  #list .vote .tally { margin-top: auto; padding-top: 8px; flex-wrap: wrap; gap: 4px 10px; }
+  #list .vote .tbar { max-width: none; flex-basis: 100%; }
+  #list .vote .links { gap: 4px 12px; }
+  #list .vote.wide { grid-column: 1 / -1; min-height: 0; }
+  #list .vote.wide .tally { margin-top: 8px; }
+  #list .vote.wide .tbar { flex-basis: auto; max-width: 360px; }
+  #list .empty { grid-column: 1 / -1; }
+}
+@media (min-width: 900px) {
+  #list.list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #list .vote { min-height: calc((100cqw - 24px) / 3); }
+}

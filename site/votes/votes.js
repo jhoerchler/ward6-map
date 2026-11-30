@@ -4,7 +4,7 @@
   "use strict";
 
   var GROUP = { "Aye": "aye", "No": "no", "Absent": "missed", "Did Not Vote": "missed", "Present": "other", "Abstain": "other" };
-  var PAGE = 100;
+  var PAGE = 99;      // a multiple of 3: full rows of squares
 
   var params = new URLSearchParams(location.search);
   var F = {
@@ -184,7 +184,10 @@
     // Roll calls are built only when opened: 500+ of them would bloat the page.
     $("list").addEventListener("toggle", function (e) {
       var el = e.target;
-      if (!el.matches || !el.matches("details.roll") || !el.open || el.dataset.done) return;
+      if (!el.matches || !el.matches("details.roll")) return;
+      // An open roll call needs room: its card spans the whole row.
+      el.closest(".vote").classList.toggle("wide", el.open);
+      if (!el.open || el.dataset.done) return;
       var v = BY_ID[el.dataset.id];
       if (v) { el.insertAdjacentHTML("beforeend", rollHtml(v)); el.dataset.done = "1"; }
     }, true);
