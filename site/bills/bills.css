@@ -112,7 +112,11 @@ details.hist .d { color: var(--muted); font-variant-numeric: tabular-nums; }
 /* Embedded in the 6th Ward site (?embed=1): no header, no page background,
    tighter edges. The host page sizes the iframe from postMessage. */
 body.embed { background: transparent; }
-body.embed .wrap { padding: 4px 4px 8px; max-width: none; }
+body.embed .wrap { padding: 4px 4px 0; max-width: none; }
+body.embed .foot { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; }
+body.embed .foot > p, body.embed .foot details p { margin: 6px 0 0; }
+body.embed .foot details { flex: 1 1 100%; }
+body.embed .foot summary { cursor: pointer; font-weight: 700; color: var(--navy); }
 body.embed .xlink { display: none; }   /* both pages sit on the same site page */
 
 /* ------------------------------------------------------------- phone */

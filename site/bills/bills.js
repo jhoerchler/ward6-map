@@ -20,6 +20,17 @@
     q: params.get("q") || ""
   };
   if (params.get("embed")) document.body.classList.add("embed");
+  // Embedded on the ward site: fold the source notes into one "About this data"
+  // line so the bottom of the frame isn't a block of small print.
+  if (params.get("embed")) (function () {
+    var foot = document.querySelector(".foot");
+    if (!foot) return;
+    var d = document.createElement("details");
+    d.className = "about";
+    d.innerHTML = "<summary>About this data</summary>";
+    Array.prototype.slice.call(foot.children).forEach(function (p) { if (p.id !== "updated") d.appendChild(p); });
+    foot.appendChild(d);
+  })();
   // ?limit=N: show N bills, then N more for each "Show more" (the site embed uses 5).
   var PAGE = Math.max(1, parseInt(params.get("limit"), 10) || 1000), shown = PAGE;
   var D = null;
