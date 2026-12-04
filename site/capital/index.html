@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#032673">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>6th Ward capital projects map</title>
+<meta name="description" content="Ward capital projects in St. Louis's 6th Ward: traffic calming, sidewalks, bollards and repairs, active and completed.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="capital.css?v=1">
+</head>
+<!-- Ward capital project map, framed by the 6th Ward site's Capital
+     Improvements page. Data is capital.json, rebuilt by mymap.py from the
+     ward office's Google MyMap ("Capital Expense Map Ward 6") every time the
+     site rebuilds. ?embed=1 drops the title (the RUN! page has its own). -->
+<body>
+
+<header class="bar">
+  <div class="bar-title">
+    <h1 id="title">6th Ward Capital Projects</h1>
+    <p class="sub" id="sub">Loading…</p>
+  </div>
+  <div class="seg" role="radiogroup" aria-label="Projects shown">
+    <button type="button" role="radio" data-status="all" aria-checked="true">All</button>
+    <button type="button" role="radio" data-status="active" aria-checked="false">Active</button>
+    <button type="button" role="radio" data-status="completed" aria-checked="false">Completed</button>
+  </div>
+</header>
+
+<main class="mapwrap">
+  <div id="map" role="region" aria-label="Map of ward capital projects"></div>
+
+  <section class="legend" id="legend" aria-label="Legend">
+    <button type="button" class="legend-toggle" id="legendToggle" aria-expanded="true">Legend</button>
+    <div class="legend-body" id="legendBody">
+      <p class="legend-head">Project type</p>
+      <div id="legendItems" role="group" aria-label="Filter by project type"></div>
+      <div class="key">
+        <span><i class="k-done"></i>Completed</span>
+        <span><i class="k-active"></i>Active</span>
+        <span><i class="k-prop"></i>Requested</span>
+      </div>
+      <p class="legend-note">Tap a project for details. Tap a type to hide or show it.</p>
+      <p class="legend-note disclaimer" id="updated">Projects paid for with Ward Capital funds, as tracked by the 6th Ward office.</p>
+    </div>
+  </section>
+
+  <a class="cta" href="https://www.stlouis-mo.gov/government/departments/public-safety/neighborhood-stabilization-office/citizens-service-bureau/csb-request-submit.cfm" target="_blank" rel="noopener">Submit a service request</a>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="capital.js?v=1"></script>
+</body>
+</html>
