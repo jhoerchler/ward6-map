@@ -4,6 +4,13 @@
  * STL_Speed_Bumps project (Board of Aldermen ordinances + OpenStreetMap,
  * deduplicated), with each site's current ward computed from the 2022 ward
  * map. Opens on Ward 6; "Whole city" shows all 831 sites.
+ *
+ * Ward 6 view: the 6th Ward office's own speed hump list (office.json, built
+ * by mymap.py from the office's Google MyMap) leads, coloured by status, and
+ * the office's accessible routes (streets kept clear of new humps) are drawn.
+ * A hump in humps.json that is on the office's list (same street and block,
+ * or within a few metres) is folded into the office's dot, adding its
+ * ordinance; the rest show as "Other known humps".
  *   ?scope=city    open on the whole city
  */
 (function () {
@@ -30,6 +37,19 @@
   var CLASS_BY_KEY = {};
   CLASSES.forEach(function (c) { CLASS_BY_KEY[c.key] = c; c.on = true; });
 
+  // Ward 6 view, when the office's list loaded.
+  var OFFICE_CLASSES = [
+    { key: "installed", label: "Installed", color: "#2a9d8f" },
+    { key: "approved", label: "Approved", color: "#3b6fb6" },
+    { key: "bill", label: "In a speed hump bill", color: "#ef7d22" },
+    { key: "requested", label: "Requested / petition", color: "#d4a000" },
+    { key: "hold", label: "On hold", color: "#7d8691", hollow: true },
+    { key: "other", label: "Other known humps", color: "#5c6676", small: true }
+  ];
+  var OFFICE_BY_KEY = {};
+  OFFICE_CLASSES.forEach(function (c) { OFFICE_BY_KEY[c.key] = c; c.on = true; });
+  var ROUTE_COLOR = "#9c27b0";
+
   var PRECISION = [
     "Placed where the hump was mapped on OpenStreetMap.",
     "Placed at an address in the block the ordinance names.",
@@ -38,7 +58,8 @@
   ];
 
   var params = new URLSearchParams(location.search);
-  var S = { scope: params.get("scope") === "city" ? "city" : "ward", rows: [], sponsors: [], shown: [] };
+  var S = { scope: params.get("scope") === "city" ? "city" : "ward", rows: [], sponsors: [], shown: [],
+            office: null, routes: [] };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -56,6 +77,51 @@
     return CLASS_BY_KEY[y] || CLASS_BY_KEY.none;
   }
 
+  // Street + block key for matching the office's list to humps.json.
+  var SUFFIX = /\b(street|st|avenue|ave|av|boulevard|blvd|place|pl|drive|dr|court|ct|road|rd|terrace|ter|lane|ln)\b\.?/g;
+  function streetKey(s) {
+    s = String(s || "").toLowerCase().replace(/\b\d+\s*block of\b/, " ").replace(/^[\d\s-]+/, " ");
+    s = s.replace(SUFFIX, " ").replace(/\b(n|s|e|w|north|south|east|west)\b\.?/g, " ");
+    return s.replace(/[^a-z0-9]/g, "");
+  }
+  function blocks(s) {
+    var m = /^\s*(\d{3,5})(?:\s*-\s*(\d{3,5}))?/.exec(String(s || ""));
+    if (!m) return null;
+    var a = Math.floor(+m[1] / 100) * 100, b = m[2] ? Math.floor(+m[2] / 100) * 100 : a;
+    return [Math.min(a, b), Math.max(a, b)];
+  }
+  function meters(aLat, aLon, bLat, bLon) {
+    var dy = (aLat - bLat) * 111000, dx = (aLon - bLon) * 111000 * Math.cos(aLat * Math.PI / 180);
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+  function matchOffice() {
+    var used = {};
+    S.office.forEach(function (h) {
+      h.key = streetKey(h.name); h.blk = blocks(h.name); h.rows = [];
+    });
+    S.rows.forEach(function (r, i) {
+      if (r[WARDI] !== WARD) return;
+      var k = streetKey(r[LOC]), blk = blocks(r[LOC]);
+      var best = null, bestD = 1e9;
+      S.office.forEach(function (h) {
+        var d = meters(r[LAT], r[LON], h.lat, h.lon), ok = false;
+        if (k && k === h.key) {
+          if (blk && h.blk) ok = blk[0] <= h.blk[1] && h.blk[0] <= blk[1] && d < 400;
+          else ok = d < 150;
+        } else ok = d < 35;
+        if (ok && d < bestD) { best = h; bestD = d; }
+      });
+      if (best) { best.rows.push(r); used[i] = true; }
+    });
+    S.officeUsed = used;
+    S.office.forEach(function (h) {
+      // An ordinance on file for a hump the office lists as requested or in a bill: it passed.
+      var withOrd = h.rows.filter(function (r) { return r[ORDS]; });
+      h.cls = h.status;
+      if ((h.status === "bill" || h.status === "requested") && withOrd.length) h.cls = "approved";
+    });
+  }
+
   // ------------------------------------------------------------------ map
 
   var map = L.map("map", { preferCanvas: true, minZoom: 11, maxZoom: 19, zoomSnap: 0.25 });
@@ -69,6 +135,7 @@
   }).addTo(map);
   map.setView([38.63, -90.24], 12);
 
+  var routes = L.layerGroup().addTo(map);
   var dots = L.layerGroup().addTo(map);
   var wardLayer = null;
 
@@ -104,11 +171,95 @@
       '<div class="note">' + source + " " + PRECISION[r[PREC]] + "</div></div>";
   }
 
+  var OFFICE_STATUS = {
+    installed: "Installed",
+    approved: "Approved; sent for construction",
+    bill: "In a speed hump bill before the Board of Aldermen",
+    requested: "Requested; petition in progress",
+    hold: "On hold"
+  };
+
+  function officePopup(h) {
+    var c = OFFICE_BY_KEY[h.cls];
+    var rows = [["Status", esc(h.cls !== h.status ? "Passed by ordinance" : (OFFICE_STATUS[h.status] || h.status))]];
+    if (h.date) rows.push(["Date on file", esc(fmtDate(h.date))]);
+    var ords = {}, effs = [];
+    (h.ord || []).forEach(function (o) { ords[o] = 1; });
+    h.rows.forEach(function (r) {
+      if (r[ORDS]) r[ORDS].split(/,\s*/).forEach(function (o) { ords[o] = 1; });
+      if (r[EFF]) effs.push(r[EFF]);
+    });
+    var ordList = Object.keys(ords).sort();
+    if (ordList.length) {
+      rows.push(["Ordinance", ordList.map(function (o) {
+        return '<a href="' + ORD_URL + encodeURIComponent(o) + '" target="_blank" rel="noopener">' + esc(o) + "</a>";
+      }).join(", ")]);
+    }
+    if (h.bb) rows.push(["Board bill", esc(h.bb.join(", "))]);
+    if (effs.length) rows.push(["Took effect", esc(fmtDate(effs.sort().slice(-1)[0]))]);
+    var note = "From the 6th Ward office's speed hump list.";
+    if (h.earlier) note += " Installed during the previous alderperson's term.";
+    return '<div class="pop"><h3>' + esc(h.name || "Speed hump") + "</h3>" +
+      '<div class="meta">Ward 6 · <span class="tag" style="box-shadow:inset 3px 0 0 ' + c.color + '">' + esc(c.label) + "</span></div>" +
+      "<dl>" + rows.map(function (x) { return "<dt>" + x[0] + "</dt><dd>" + x[1] + "</dd>"; }).join("") + "</dl>" +
+      '<div class="note">' + note + "</div></div>";
+  }
+
+  function officeMode() { return S.scope === "ward" && S.office && S.office.length; }
+
+  function paintOffice(fit) {
+    dots.clearLayers();
+    routes.clearLayers();
+    var counts = {};
+    S.routes.forEach(function (line) {
+      L.polyline(line, { color: "#fff", weight: 9, opacity: 0.8, interactive: false }).addTo(routes);
+      L.polyline(line, { color: ROUTE_COLOR, weight: 5, opacity: 0.85, dashArray: "2 8", lineCap: "round" })
+        .bindTooltip("Accessible route: kept clear of new speed humps", { sticky: true }).addTo(routes);
+    });
+    S.rows.forEach(function (r, i) {
+      if (r[WARDI] !== WARD || S.officeUsed[i]) return;
+      counts.other = (counts.other || 0) + 1;
+      if (!OFFICE_BY_KEY.other.on) return;
+      L.circleMarker([r[LAT], r[LON]], {
+        radius: 4.5, color: "#fff", weight: 1.5, fillColor: OFFICE_BY_KEY.other.color, fillOpacity: 0.85
+      }).bindPopup(function () { return popupHtml(r); }, { maxWidth: 300, autoPanPadding: [20, 60] }).addTo(dots);
+    });
+    S.office.forEach(function (h) {
+      var c = OFFICE_BY_KEY[h.cls] || OFFICE_BY_KEY.installed;
+      counts[c.key] = (counts[c.key] || 0) + 1;
+      if (!c.on) return;
+      L.circleMarker([h.lat, h.lon], c.hollow
+        ? { radius: 7, color: c.color, weight: 2.5, dashArray: "3 3", fillColor: "#fff", fillOpacity: 1 }
+        : { radius: 7, color: "#fff", weight: 1.5, fillColor: c.color, fillOpacity: 0.95 }
+      ).bindPopup(function () { return officePopup(h); }, { maxWidth: 300, autoPanPadding: [20, 60] }).addTo(dots);
+    });
+
+    $("title").textContent = "6th Ward Speed Humps";
+    var waiting = (counts.bill || 0) + (counts.requested || 0) + (counts.hold || 0);
+    $("sub").textContent = (counts.installed || 0) + " installed · " + (counts.approved || 0) + " approved · " +
+      waiting + " requested or pending, from the 6th Ward office's list";
+    $("legendHead").textContent = "Status";
+    $("legendItems").innerHTML = OFFICE_CLASSES.map(function (c) {
+      var n = counts[c.key] || 0;
+      if (!n) return "";
+      return '<button type="button" class="legend-item" data-key="' + c.key + '" aria-pressed="' + c.on + '">' +
+        '<span class="sw" style="background:' + (c.hollow ? "#fff;border-color:" + c.color : c.color) + '"></span>' + esc(c.label) +
+        '<span class="n">' + n.toLocaleString() + "</span></button>";
+    }).join("") + (S.routes.length
+      ? '<div class="legend-route"><span class="rt" style="border-color:' + ROUTE_COLOR + '"></span>Accessible route (no new humps)</div>' : "");
+    $("legendNote").textContent = "Tap a status to hide or show it. \"Other known humps\" come from city ordinances and OpenStreetMap but aren't on the office's list (many are in Tower Grove Park).";
+    if (fit && wardLayer) map.fitBounds(wardLayer.getBounds(), { padding: [16, 16] });
+  }
+
   // --------------------------------------------------------------- render
 
   function inScope(r) { return S.scope === "city" || r[WARDI] === WARD; }
 
   function paint(fit) {
+    if (officeMode()) return paintOffice(fit);
+    routes.clearLayers();
+    $("legendHead").textContent = "Year the ordinance took effect";
+    $("legendNote").textContent = "Tap a year to hide or show it. Outlined dots are placed approximately.";
     dots.clearLayers();
     var counts = {}, shown = [];
     S.rows.forEach(function (r) {
@@ -170,9 +321,10 @@
   $("legendItems").addEventListener("click", function (e) {
     var b = e.target.closest(".legend-item");
     if (!b) return;
-    var c = CLASS_BY_KEY[b.getAttribute("data-key")];
+    var list = officeMode() ? OFFICE_CLASSES : CLASSES;
+    var c = (officeMode() ? OFFICE_BY_KEY : CLASS_BY_KEY)[b.getAttribute("data-key")];
     c.on = !c.on;
-    if (!CLASSES.some(function (x) { return x.on; })) CLASSES.forEach(function (x) { x.on = true; });
+    if (!list.some(function (x) { return x.on; })) list.forEach(function (x) { x.on = true; });
     paint(false);
   });
 
@@ -188,9 +340,15 @@
 
   // -------------------------------------------------------------- loading
 
+  var officeReady = fetch("office.json", { cache: "no-cache" })
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .catch(function () { return null; });
+
   fetch("humps.json")
     .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-    .then(function (d) {
+    .then(function (d) { return officeReady.then(function (o) { return [d, o]; }); })
+    .then(function (both) {
+      var d = both[0], o = both[1];
       S.rows = d.rows;
       S.sponsors = d.sponsors || [];
       if (d.ward6) {
@@ -198,6 +356,11 @@
           interactive: false,
           style: { color: "#032673", weight: 3, fill: true, fillColor: "#f3db11", fillOpacity: 0.07, dashArray: "8 5" }
         }).addTo(map);
+      }
+      if (o && o.humps && o.humps.length) {
+        S.office = o.humps;
+        S.routes = o.routes || [];
+        matchOffice();
       }
       paint(true);
     })

@@ -7,10 +7,12 @@
 <title>6th Ward speed hump map</title>
 <meta name="description" content="Every known speed hump in St. Louis's 6th Ward, and citywide, from Board of Aldermen ordinances and OpenStreetMap.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="humps.css">
+<link rel="stylesheet" href="humps.css?v=2">
 </head>
-<!-- Speed hump map, framed by (or linked from) the 6th Ward site. Data is a
-     static snapshot in humps.json, built from STL_Speed_Bumps/speed_hump_sites.csv.
+<!-- Speed hump map, framed by (or linked from) the 6th Ward site. Data: humps.json,
+     a static snapshot built from STL_Speed_Bumps/speed_hump_sites.csv, plus
+     office.json, the 6th Ward office's own list, rebuilt by mymap.py from the
+     office's Google MyMap on every site rebuild.
      ?scope=city opens on the whole city instead of Ward 6. -->
 <body>
 
@@ -31,10 +33,10 @@
   <section class="legend" id="legend" aria-label="Legend">
     <button type="button" class="legend-toggle" id="legendToggle" aria-expanded="true">Legend</button>
     <div class="legend-body" id="legendBody">
-      <p class="legend-head">Year the ordinance took effect</p>
-      <div id="legendItems" role="group" aria-label="Filter by year"></div>
-      <p class="legend-note">Tap a year to hide or show it. Outlined dots are placed approximately.</p>
-      <p class="legend-note disclaimer"><strong>Not a complete list.</strong> St. Louis has no official speed hump inventory. These sites come from Board of Aldermen ordinances (2021 on) and humps people have mapped on OpenStreetMap, so some humps are missing.</p>
+      <p class="legend-head" id="legendHead">Year the ordinance took effect</p>
+      <div id="legendItems" role="group" aria-label="Filter by status or year"></div>
+      <p class="legend-note" id="legendNote">Tap a year to hide or show it. Outlined dots are placed approximately.</p>
+      <p class="legend-note disclaimer"><strong>Not a complete list.</strong> St. Louis has no official speed hump inventory. Ward 6 uses the 6th Ward office's own list; the rest of the city comes from Board of Aldermen ordinances (2021 on) and humps people have mapped on OpenStreetMap, so some humps are missing.</p>
     </div>
   </section>
 
@@ -42,6 +44,6 @@
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="humps.js"></script>
+<script src="humps.js?v=2"></script>
 </body>
 </html>
