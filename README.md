@@ -90,3 +90,36 @@ site is down, the last copy stays up):
 python build.py --zip ../CSB_Request_Site/data/csb.zip --skip-live
 python -m http.server -d site 8000      # then open http://localhost:8000
 ```
+
+## Capital projects and the office's speed humps (from the Google MyMap)
+
+`mymap.py` reads the 6th Ward office's Google MyMap ("Capital Expense Map
+Ward 6") on every rebuild and writes:
+
+- `site/capital/capital.json`, shown at `/capital/` (embedded on the RUN!
+  Capital Improvements page with `?embed=1`), and
+- `site/humps/office.json`, which leads the Ward 6 view of `/humps/`.
+
+**To update the website, edit the MyMap.** Changes appear within about an hour
+(or right away with Actions → Update ward map → Run workflow). The MyMap must be
+shared as **Anyone with the link can view**; if Google refuses, the pages keep
+their last copy. Set the repo variable `MYMAP_MID` to point at a different map.
+
+How the MyMap is read:
+
+- Every layer becomes a project type on the capital map. A new layer shows up on
+  its own.
+- A project is **Active** if its icon or line is the green colour, or its note
+  says "active"; otherwise **Completed**. A layer named "Requested ..." or
+  "... not approved/proposed" is shown as **Requested**.
+- Points named "Notes" (the map's change log) are skipped.
+- The "Speed Humps" layer goes to the speed hump map. Status is read from the
+  note: "removed"/"on hold", "bill", "sent to BPS", "petition"/"waiting",
+  otherwise installed. A hump in a block an ordinance covers shows as approved.
+- **Private notes never reach the site:** anything after `//` in a note is
+  dropped; a placemark whose note contains `#private` is skipped; a layer whose
+  name starts with "PRIVATE" is skipped; the "Accessible route" layer publishes
+  its lines only (no names, notes or points); speed hump notes are never shown,
+  only the status, date and ordinance number.
+- Offline build from an export: `python mymap.py --file "Capital Expense Map Ward 6.kmz"`.
+
