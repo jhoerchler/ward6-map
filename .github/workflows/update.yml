@@ -1,5 +1,6 @@
-# Rebuilds the ward map's data (plus the bill tracker, bills.py, and the
-# voting record, votes.py) and
+# Rebuilds the ward map's data (plus the bill tracker, bills.py, the
+# voting record, votes.py, and the capital projects + office speed humps from
+# the ward office's Google MyMap, mymap.py) and
 # republishes the site on GitHub Pages.
 #
 # Hourly (GitHub runs schedules on a best-effort basis and skips some, so
@@ -74,6 +75,14 @@ jobs:
         # Never blocks the map: on failure the page keeps its last copy.
         continue-on-error: true
         run: python votes.py
+
+      - name: Capital projects + the office's speed humps (from its Google MyMap)
+        # Reads the ward office's MyMap (must be shared "Anyone with the link can
+        # view"). Never blocks the map: on failure the pages keep their last copy.
+        continue-on-error: true
+        env:
+          MYMAP_MID: ${{ vars.MYMAP_MID || '1lISVr7Bcm9qzMmXwBWAQD6KHcaLfi78' }}
+        run: python mymap.py
 
       - name: Save today's bulk export
         if: steps.zipcache.outputs.cache-hit != 'true' && hashFiles('cache/downloaded') != ''
