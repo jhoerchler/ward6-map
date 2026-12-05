@@ -97,7 +97,9 @@
   function matchOffice() {
     var used = {};
     S.office.forEach(function (h) {
-      h.key = streetKey(h.name); h.blk = blocks(h.name); h.rows = [];
+      // The MyMap masks house numbers ("38XX Utah St"); read XX as 00 for the block.
+      var nm = String(h.name || "").replace(/(\d)XX\b/gi, "$100");
+      h.key = streetKey(nm); h.blk = blocks(nm); h.rows = [];
     });
     S.rows.forEach(function (r, i) {
       if (r[WARDI] !== WARD) return;
