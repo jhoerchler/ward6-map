@@ -6,7 +6,7 @@
  *   active     the MyMap's green icon/line colour, or "active" in the note
  *   completed  anything else
  *   proposed   a layer named "Requested ..." / "... not approved/proposed"
- * The office's speed humps (../humps/office.json) are an extra type, off at first.
+ * The office's speed humps (../humps/office.json) are an extra type, on at first (?humps=0 hides them).
  *   ?embed=1   drop the title (the RUN! page has its own heading)
  *   ?status=active|completed   open on one status
  */
@@ -252,7 +252,7 @@
     .then(function (d) {
       if (!d.humps || !d.humps.length) return;
       S.humps = d.humps;
-      S.humpLayer = { on: params.get("humps") === "1" };
+      S.humpLayer = { on: params.get("humps") !== "0" };
       if (S.layers.length) paint();
     })
     .catch(function () {});
